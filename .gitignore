@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+.claude
+# Video gốc từ điện thoại: rất nặng và có gắn toạ độ GPS, web không dùng tới
+*.MOV

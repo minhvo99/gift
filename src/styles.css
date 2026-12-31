@@ -1,0 +1,282 @@
+:root {
+  --paper: #fff1e6;
+  --ink: #4a1230;
+  --shade: #4a123080;
+  --blush: #ffb3c1;
+  --gold: #ffd27d;
+  --wrong: #c9184a;
+  font-family: 'Nunito Variable', sans-serif;
+  color: #fff;
+  min-height: 100%;
+  background: #5c1a3d linear-gradient(#5c1a3d, #a83a5f 60%, #e2806f) no-repeat;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+.page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* chừa tai thỏ / Dynamic Island và thanh home của iPhone */
+  padding:
+    max(24px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+
+h1 {
+  font: 700 clamp(2.6rem, 8.5vw, 5.25rem) / 1.25 'Charm', cursive;
+  color: var(--paper);
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 3px 14px var(--shade);
+}
+
+.message {
+  margin: 12px 0 28px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.boxes {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 68px;
+  gap: 12px;
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  height: 80px;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--shade);
+  color: var(--ink);
+  font-size: 2.4rem;
+  transition: background-color 0.15s, color 0.15s;
+}
+.box b { font-weight: 900; }
+.box.active { outline: 4px solid var(--gold); outline-offset: 3px; }
+.box.solved, .done .box { background: var(--blush); }
+.wrong .box:not(.solved) { background: var(--wrong); color: #fff; }
+
+.boxes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  font-size: 16px; /* nhỏ hơn 16px thì iOS tự zoom */
+  cursor: pointer;
+}
+
+/* Bản đồ và video xếp chồng cùng một chỗ dưới ô mật khẩu */
+.stage {
+  --room: max(170px, 100svh - 380px); /* chiều cao còn lại dưới các ô */
+  display: grid;
+  place-items: center;
+  width: 100%;
+  margin-top: 32px;
+}
+.stage > * { grid-area: 1 / 1; }
+
+.map {
+  width: min(800px, 100%, var(--room) * 2.35);
+  overflow: visible;
+}
+
+.theater {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(480px, 100%, var(--room) * 1.77);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 5px solid var(--paper);
+  border-radius: 18px;
+  background: #000;
+  box-shadow: 0 6px 0 var(--shade);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.85);
+  transition: opacity 0.35s, transform 0.35s, visibility 0.35s;
+}
+.theater.on { opacity: 1; visibility: visible; transform: none; }
+.theater video { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.theater button,
+.continue {
+  position: relative;
+  padding: 14px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blush);
+  color: var(--ink);
+  font: 800 1.1rem 'Nunito Variable', sans-serif;
+  cursor: pointer;
+}
+.theater button:focus-visible,
+.continue:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+
+/* Cánh hoa rơi */
+.petals {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.petals svg {
+  position: absolute;
+  top: -40px;
+  animation: petal-fall linear infinite, petal-sway ease-in-out infinite alternate;
+}
+@keyframes petal-fall { to { translate: 0 calc(100vh + 80px); } }
+@keyframes petal-sway {
+  from { transform: translateX(-28px) rotate(-50deg); }
+  to { transform: translateX(28px) rotate(70deg); }
+}
+
+/* Trang pháo hoa */
+.night { background: #260b21; }
+.night h1 { position: relative; text-shadow: 0 3px 16px #14040f; }
+
+.fireworks {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.continue {
+  min-width: 200px;
+  margin-top: 28px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.3s, color 0.3s;
+}
+.continue:disabled { background: #5a2549; color: #ffd9e0; cursor: default; }
+
+/* Mèo chạy một vòng sát mép màn hình */
+.cat {
+  --size: clamp(110px, 38vmin, 300px);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none;
+  offset-path: inset(calc(var(--size) * 0.46) calc(var(--size) * 0.36) round 60px);
+  offset-rotate: 0deg;
+  animation: lap 9s linear infinite, wiggle 0.24s ease-in-out infinite alternate;
+}
+@keyframes lap { to { offset-distance: 100%; } }
+@keyframes wiggle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+
+/* Trang quà: hộp quà và video dọc 9:16 xếp chồng cùng một chỗ */
+.gift-page {
+  --chrome: 170px; /* phần tiêu đề và lề chiếm */
+  --stage: min(100svh - var(--chrome), (100vw - 32px) * 16 / 9, 960px);
+  --icon: clamp(130px, 32vmin, 220px);
+}
+/* Lúc chưa mở: kéo tiêu đề xuống sát hộp quà để cả cụm nằm giữa màn hình */
+.gift-page h1 {
+  translate: 0 calc((var(--stage) - var(--icon) - 64px) / 2);
+}
+.gift-page.opened h1 { translate: none; transition: translate 0.8s ease-in-out; }
+
+.gift-stage {
+  display: grid;
+  place-items: center;
+  height: var(--stage);
+  aspect-ratio: 9 / 16;
+  margin-top: 20px;
+}
+.gift-stage > * { grid-area: 1 / 1; }
+.gift-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 5px solid var(--paper);
+  border-radius: 18px;
+  background: #000;
+  box-shadow: 0 6px 0 var(--shade);
+}
+
+.gift-box {
+  padding: 12px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: #fff;
+  font: 700 1.2rem 'Nunito Variable', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gift-box:disabled { pointer-events: none; }
+.gift-box:focus-visible { outline: 4px solid var(--gold); }
+.gift-box svg {
+  display: block;
+  width: var(--icon);
+  margin: 0 auto 14px;
+  transform-origin: 50% 90%;
+  animation: gift-shake 1.6s ease-in-out infinite;
+}
+@keyframes gift-shake {
+  0%, 45%, 100% { transform: none; }
+  52%, 68%, 84% { transform: rotate(-9deg) scale(1.05); }
+  60%, 76%, 92% { transform: rotate(9deg) scale(1.05); }
+}
+
+/* Trang đã nhận quà */
+.received svg { width: clamp(150px, 40vmin, 260px); margin-top: 56px; }
+
+/* Điện thoại dọc: 4 ô mỗi hàng, dồn lên trên để bàn phím không che */
+@media (max-width: 680px) {
+  .gift-page { --chrome: 125px; }
+  .lock-page { justify-content: flex-start; }
+  .message { margin-bottom: 20px; }
+  .boxes {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, 1fr);
+    width: min(320px, 100%);
+  }
+}
+
+/* Điện thoại ngang: ô mật khẩu bên trái, bản đồ / video bên phải */
+@media (orientation: landscape) and (max-height: 500px) {
+  .lock-page { flex-direction: row; justify-content: center; gap: 24px; }
+  .lock-page > * { flex: 1; min-width: 0; }
+  .lock-page h1 { font-size: 2.5rem; }
+  .message { margin: 6px 0 16px; font-size: 1rem; }
+  .boxes {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, 1fr);
+    width: min(280px, 100%);
+  }
+  .box { height: 64px; font-size: 2rem; }
+  .stage { --room: calc(100svh - 48px); margin-top: 0; }
+  .gift-page { --chrome: 48px; flex-direction: row; justify-content: space-evenly; }
+  .gift-page h1 { font-size: 2.75rem; translate: none; }
+  .gift-stage { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theater, .gift-page.opened h1 { transition: none; }
+  .cat, .gift-box svg { animation: none; }
+  .petals { display: none; }
+}
